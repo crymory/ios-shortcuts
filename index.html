@@ -3,364 +3,391 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>iShortcuts Store</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>iShortcuts</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     
     <style>
         :root {
-            --primary: #007AFF;
-            --primary-hover: #0062cc;
-            --bg-dark: #0f172a;
-            --bg-light: #f1f5f9;
-            --card-bg: rgba(255, 255, 255, 0.7);
-            --card-border: rgba(255, 255, 255, 0.4);
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            --bg-body: #ffffff;
+            --bg-sidebar: #f9f9f9;
+            --text-main: #111111;
+            --text-secondary: #888888;
+            --accent: #000000;
+            --border: #e5e5e5;
+            --card-hover: #fafafa;
         }
 
-        /* Анимация фона */
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
-            background-size: 400% 400%;
-            animation: gradient 15s ease infinite;
-            min-height: 100vh;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
             color: var(--text-main);
-            padding-bottom: 50px;
+            height: 100vh;
+            display: flex;
+            overflow: hidden; /* Скроллим только контент */
         }
 
-        @keyframes gradient {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        /* Контейнер */
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
-        /* Header */
-        header {
-            text-align: center;
-            padding: 60px 20px 40px;
-            color: white;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
-        }
-
-        h1 {
-            font-size: 3rem;
-            margin-bottom: 10px;
-            font-weight: 800;
-            letter-spacing: -1px;
-        }
-
-        p.subtitle {
-            font-size: 1.2rem;
-            opacity: 0.9;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        /* Панель управления (Поиск и Фильтры) */
-        .controls {
-            background: rgba(255, 255, 255, 0.25);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            padding: 20px;
-            border-radius: 24px;
-            margin-bottom: 40px;
-            border: 1px solid rgba(255, 255, 255, 0.3);
+        /* --- SIDEBAR (Фильтры) --- */
+        aside {
+            width: 280px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            padding: 40px 30px;
             display: flex;
             flex-direction: column;
-            gap: 20px;
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 50px;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand span {
+            background: var(--accent);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .filter-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .filter-btn {
+            background: none;
+            border: none;
+            text-align: left;
+            padding: 10px 12px;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .filter-btn:hover {
+            background-color: #eeeeee;
+            color: var(--text-main);
+        }
+
+        .filter-btn.active {
+            background-color: var(--accent);
+            color: white;
+            font-weight: 500;
+        }
+
+        /* --- MAIN CONTENT --- */
+        main {
+            flex-grow: 1;
+            padding: 40px 60px;
+            overflow-y: auto; /* Скролл только здесь */
+            position: relative;
         }
 
         /* Поиск */
-        .search-box {
-            position: relative;
-            width: 100%;
-            max-width: 500px;
-            margin: 0 auto;
+        .search-wrapper {
+            margin-bottom: 40px;
+            position: sticky;
+            top: 0;
+            background: var(--bg-body);
+            z-index: 5;
+            padding-bottom: 20px;
+            border-bottom: 1px solid transparent;
+        }
+
+        .search-wrapper.scrolled {
+            border-bottom: 1px solid var(--border);
         }
 
         .search-input {
             width: 100%;
-            padding: 15px 20px 15px 50px;
-            border-radius: 50px;
+            max-width: 400px;
+            padding: 12px 0;
+            font-size: 1.5rem;
+            font-weight: 300;
             border: none;
-            background: rgba(255, 255, 255, 0.9);
-            font-size: 1rem;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-bottom: 2px solid var(--border);
+            background: transparent;
             outline: none;
-            transition: all 0.3s;
+            color: var(--text-main);
+            transition: border-color 0.3s;
         }
 
         .search-input:focus {
-            transform: scale(1.02);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            border-bottom-color: var(--accent);
         }
 
-        .search-icon {
-            position: absolute;
-            left: 20px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-muted);
-            font-size: 1.2rem;
+        .search-input::placeholder {
+            color: #d1d1d1;
         }
 
-        /* Фильтры */
-        .filters {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        .filter-btn {
-            padding: 10px 20px;
-            border-radius: 50px;
-            border: none;
-            background: rgba(255, 255, 255, 0.4);
-            color: white;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            backdrop-filter: blur(5px);
-        }
-
-        .filter-btn:hover {
-            background: rgba(255, 255, 255, 0.6);
-            transform: translateY(-2px);
-        }
-
-        .filter-btn.active {
-            background: white;
-            color: var(--primary);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-
-        /* Сетка карточек */
+        /* Grid */
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 30px;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 40px;
+            padding-bottom: 100px;
         }
 
         /* Карточка */
         .card {
-            background: var(--card-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border-radius: 24px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
             padding: 30px;
-            border: 1px solid var(--card-border);
-            box-shadow: var(--shadow);
             display: flex;
             flex-direction: column;
-            align-items: center;
-            text-align: center;
-            transition: transform 0.3s ease, opacity 0.3s ease;
-            opacity: 0;
-            animation: fadeIn 0.5s forwards;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
             position: relative;
-            overflow: hidden;
-        }
-
-        @keyframes fadeIn {
-            to { opacity: 1; }
         }
 
         .card:hover {
-            transform: translateY(-10px) scale(1.02);
-            background: rgba(255, 255, 255, 0.85);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.04);
+            border-color: #d1d1d1;
         }
 
-        /* Блик на карточке */
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
-            transition: 0.5s;
-        }
-
-        .card:hover::before {
-            left: 100%;
-        }
-
-        .icon-box {
-            width: 90px;
-            height: 90px;
-            background: white;
-            border-radius: 26px;
+        .card-header {
             display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 3.5rem;
+            align-items: flex-start;
+            justify-content: space-between;
             margin-bottom: 20px;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
-            position: relative;
-            z-index: 2;
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            line-height: 1;
+        }
+
+        .card-tag {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            padding: 4px 8px;
+            border-radius: 4px;
         }
 
         .card h3 {
-            font-size: 1.4rem;
-            margin-bottom: 8px;
-            color: #0f172a;
-        }
-
-        .category-tag {
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--primary);
-            font-weight: 700;
-            margin-bottom: 12px;
-            background: rgba(0, 122, 255, 0.1);
-            padding: 4px 10px;
-            border-radius: 8px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-main);
         }
 
         .card p {
-            color: var(--text-muted);
             font-size: 0.95rem;
             line-height: 1.6;
-            margin-bottom: 25px;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
             flex-grow: 1;
         }
 
-        .qr-wrapper {
-            background: white;
-            padding: 10px;
-            border-radius: 16px;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: auto;
+            border-top: 1px solid #f5f5f5;
+            padding-top: 20px;
         }
 
         .btn-install {
-            display: block;
-            width: 100%;
-            padding: 14px;
-            background: var(--primary);
-            color: white;
             text-decoration: none;
-            border-radius: 16px;
+            color: var(--accent);
             font-weight: 600;
-            font-size: 1rem;
-            transition: background 0.2s;
-            box-shadow: 0 4px 15px rgba(0, 122, 255, 0.3);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: opacity 0.2s;
         }
 
         .btn-install:hover {
-            background: var(--primary-hover);
+            opacity: 0.6;
         }
 
-        /* Сообщение "Ничего не найдено" */
-        .no-results {
-            grid-column: 1 / -1;
-            text-align: center;
-            color: white;
-            font-size: 1.5rem;
-            padding: 40px;
-            display: none;
+        .qr-mini {
+            width: 32px;
+            height: 32px;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+            cursor: pointer;
+        }
+        
+        .qr-mini:hover {
+            opacity: 1;
         }
 
-        @media (max-width: 600px) {
-            h1 { font-size: 2.2rem; }
-            .controls { padding: 15px; }
-            .card { padding: 20px; }
+        /* Мобильная адаптация */
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+                height: auto;
+                overflow: auto;
+            }
+
+            aside {
+                width: 100%;
+                padding: 20px;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                position: sticky;
+                top: 0;
+                background: rgba(255,255,255,0.95);
+                backdrop-filter: blur(10px);
+            }
+
+            .brand { margin-bottom: 20px; }
+            
+            .filter-group {
+                flex-direction: row;
+                overflow-x: auto;
+                padding-bottom: 10px;
+                gap: 10px;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .filter-btn {
+                white-space: nowrap;
+                background: #f0f0f0;
+                color: var(--text-main);
+                border-radius: 20px;
+                padding: 8px 16px;
+                font-size: 0.85rem;
+            }
+
+            .filter-btn.active {
+                background: var(--accent);
+                color: white;
+            }
+
+            main {
+                padding: 20px;
+            }
+            
+            .search-input {
+                font-size: 1.1rem;
+            }
         }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <header>
-            <h1>Shortcuts Store</h1>
-            <p class="subtitle">Лучшие автоматизации для твоего iPhone. Сканируй QR или нажимай кнопку.</p>
-        </header>
-
-        <!-- Панель управления -->
-        <div class="controls">
-            <div class="search-box">
-                <span class="search-icon">🔍</span>
-                <input type="text" class="search-input" id="searchInput" placeholder="Поиск команды (например: PDF)...">
-            </div>
-            
-            <div class="filters" id="filterContainer">
-                <button class="filter-btn active" data-filter="all">Все</button>
-                <!-- Кнопки категорий добавятся через JS -->
-            </div>
-        </div>
-
-        <!-- Сетка с карточками -->
-        <div class="grid" id="shortcutsGrid">
-            <!-- Карточки генерируются JS -->
+    <!-- Сайдбар слева -->
+    <aside>
+        <div class="brand">
+            <span>iS</span> Shortcuts
         </div>
         
-        <div class="no-results" id="noResults">
-            😔 Ничего не найдено по вашему запросу
+        <div class="filter-label">Категории</div>
+        <div class="filter-group" id="filterContainer">
+            <!-- Кнопки фильтров -->
         </div>
-    </div>
+    </aside>
+
+    <!-- Основной контент -->
+    <main>
+        <div class="search-wrapper" id="searchWrapper">
+            <input type="text" class="search-input" id="searchInput" placeholder="Поиск команд...">
+        </div>
+
+        <div class="grid" id="shortcutsGrid">
+            <!-- Карточки -->
+        </div>
+        
+        <div id="noResults" style="display:none; text-align:center; padding-top:50px; color:#888;">
+            Ничего не найдено
+        </div>
+    </main>
 
     <script>
         // ==========================================
-        // БАЗА ДАННЫХ КОМАНД
+        // ДАННЫЕ
         // ==========================================
         const shortcuts = [
             {
                 title: "Скачать видео",
-                description: "Мгновенно скачивает видео из TikTok, Instagram и YouTube без водяных знаков.",
+                description: "Сохраняет видео из TikTok и Instagram без водяных знаков прямо в фотопоток.",
                 icon: "📥",
                 category: "Соцсети",
-                link: "https://www.icloud.com/shortcuts/EXAMPLE_ID_1"
+                link: "https://www.icloud.com/shortcuts/EXAMPLE_1"
             },
             {
                 title: "Конвертер PDF",
-                description: "Превращает выбранные фото в один аккуратный PDF файл.",
+                description: "Выберите фото, и эта команда соберет их в один аккуратный PDF документ.",
                 icon: "📄",
                 category: "Утилиты",
-                link: "https://www.icloud.com/shortcuts/EXAMPLE_ID_2"
+                link: "https://www.icloud.com/shortcuts/EXAMPLE_2"
             },
             {
-                title: "Удалить дубликаты",
-                description: "Сканирует галерею и предлагает удалить одинаковые фото.",
+                title: "Очистка фото",
+                description: "Автоматически находит и удаляет размытые снимки и дубликаты.",
                 icon: "🗑️",
                 category: "Фото",
-                link: "https://www.icloud.com/shortcuts/EXAMPLE_ID_3"
+                link: "https://www.icloud.com/shortcuts/EXAMPLE_3"
             },
             {
-                title: "Водный баланс",
-                description: "Напоминает пить воду каждые 2 часа и ведет статистику.",
+                title: "Трекер воды",
+                description: "Быстрый виджет для добавления стакана воды. Синхронизируется со Здоровьем.",
                 icon: "💧",
                 category: "Здоровье",
-                link: "https://www.icloud.com/shortcuts/EXAMPLE_ID_4"
+                link: "https://www.icloud.com/shortcuts/EXAMPLE_4"
             },
             {
-                title: "Создать Мем",
-                description: "Быстро накладывает текст на картинку и сохраняет в галерею.",
+                title: "Генератор мемов",
+                description: "Накладывает текст Impact на любое фото из буфера обмена.",
                 icon: "😂",
                 category: "Развлечения",
-                link: "https://www.icloud.com/shortcuts/EXAMPLE_ID_5"
+                link: "https://www.icloud.com/shortcuts/EXAMPLE_5"
             },
             {
-                title: "Скрыть контакты",
-                description: "Прячет контакты в отдельную папку, защищенную FaceID.",
-                icon: "🕵️",
+                title: "Приватный альбом",
+                description: "Скрывает выбранные фото в защищенную папку с доступом по FaceID.",
+                icon: "🔒",
                 category: "Приватность",
-                link: "https://www.icloud.com/shortcuts/EXAMPLE_ID_6"
+                link: "https://www.icloud.com/shortcuts/EXAMPLE_6"
+            },
+            {
+                title: "Таймер фокуса",
+                description: "Включает режим 'Не беспокоить' и запускает таймер Pomodoro на 25 мин.",
+                icon: "⏱️",
+                category: "Продуктивность",
+                link: "https://www.icloud.com/shortcuts/EXAMPLE_7"
+            },
+            {
+                title: "Скриншот в PNG",
+                description: "Конвертирует последний скриншот в формат PNG и копирует ссылку.",
+                icon: "🖼️",
+                category: "Утилиты",
+                link: "https://www.icloud.com/shortcuts/EXAMPLE_8"
             }
         ];
 
@@ -371,30 +398,28 @@
         const filterContainer = document.getElementById('filterContainer');
         const searchInput = document.getElementById('searchInput');
         const noResults = document.getElementById('noResults');
+        const searchWrapper = document.getElementById('searchWrapper');
 
-        // 1. Получение уникальных категорий
+        // Получаем уникальные категории
         const categories = ['all', ...new Set(shortcuts.map(s => s.category))];
 
-        // 2. Создание кнопок фильтров
+        // Рендер фильтров
         categories.forEach(cat => {
             const btn = document.createElement('button');
             btn.className = `filter-btn ${cat === 'all' ? 'active' : ''}`;
-            btn.innerText = cat === 'all' ? 'Все' : cat;
+            btn.innerText = cat === 'all' ? 'Все команды' : cat;
             btn.dataset.filter = cat;
             
             btn.addEventListener('click', () => {
-                // Убираем активный класс у всех
                 document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-                // Добавляем текущей
                 btn.classList.add('active');
-                // Фильтруем
                 renderShortcuts(cat, searchInput.value);
             });
             
             filterContainer.appendChild(btn);
         });
 
-        // 3. Функция рендеринга
+        // Рендер карточек
         function renderShortcuts(filterCategory = 'all', searchTerm = '') {
             grid.innerHTML = '';
             
@@ -405,35 +430,36 @@
                 return matchesCategory && matchesSearch;
             });
 
-            if (filtered.length === 0) {
-                noResults.style.display = 'block';
-            } else {
-                noResults.style.display = 'none';
-            }
+            noResults.style.display = filtered.length === 0 ? 'block' : 'none';
 
             filtered.forEach(shortcut => {
                 const card = document.createElement('div');
                 card.className = 'card';
                 
-                // Уникальный ID для QR
                 const qrId = `qr-${Math.random().toString(36).substr(2, 9)}`;
 
                 card.innerHTML = `
-                    <div class="icon-box">${shortcut.icon}</div>
-                    <div class="category-tag">${shortcut.category}</div>
+                    <div class="card-header">
+                        <div class="card-icon">${shortcut.icon}</div>
+                        <div class="card-tag">${shortcut.category}</div>
+                    </div>
                     <h3>${shortcut.title}</h3>
                     <p>${shortcut.description}</p>
-                    <div class="qr-wrapper" id="${qrId}"></div>
-                    <a href="${shortcut.link}" class="btn-install" target="_blank">Добавить команду</a>
+                    <div class="card-footer">
+                        <a href="${shortcut.link}" class="btn-install" target="_blank">
+                            Получить →
+                        </a>
+                        <div id="${qrId}" class="qr-mini"></div>
+                    </div>
                 `;
 
                 grid.appendChild(card);
 
-                // Генерация QR
+                // Генерация маленького QR
                 new QRCode(document.getElementById(qrId), {
                     text: shortcut.link,
-                    width: 80,
-                    height: 80,
+                    width: 32,
+                    height: 32,
                     colorDark : "#000000",
                     colorLight : "#ffffff",
                     correctLevel : QRCode.CorrectLevel.H
@@ -441,13 +467,22 @@
             });
         }
 
-        // 4. Поиск
+        // Поиск
         searchInput.addEventListener('input', (e) => {
             const activeFilter = document.querySelector('.filter-btn.active').dataset.filter;
             renderShortcuts(activeFilter, e.target.value);
         });
 
-        // Инициализация
+        // Эффект скролла для поиска
+        document.querySelector('main').addEventListener('scroll', () => {
+            if (document.querySelector('main').scrollTop > 20) {
+                searchWrapper.classList.add('scrolled');
+            } else {
+                searchWrapper.classList.remove('scrolled');
+            }
+        });
+
+        // Старт
         renderShortcuts();
 
     </script>
