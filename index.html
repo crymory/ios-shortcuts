@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои Команды (Shortcuts)</title>
+    <!-- Подключаем шрифт Inter (похож на системный) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Библиотека для генерации QR кодов -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #007AFF; /* Apple Blue */
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text-main: #1d1d1f;
+            --text-secondary: #86868b;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --radius: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            margin-top: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        p.subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        /* Card Design */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            background: white;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 22px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        /* QR Code Area */
+        .qr-container {
+            margin-top: auto;
+            padding: 10px;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            background-color: var(--primary);
+            color: white;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: background 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background-color: #0062cc;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 50px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        /* Mobile specific tweaks */
+        @media (max-width: 480px) {
+            h1 { font-size: 2rem; }
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>iShortcuts Hub</h1>
+        <p class="subtitle">Коллекция полезных команд для iOS</p>
+    </header>
+
+    <div class="grid" id="shortcuts-grid">
+        <!-- Карточки будут добавлены сюда через JS -->
+    </div>
+
+    <footer>
+        <p>Сделано с ❤️ для iPhone</p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // НАСТРОЙКИ: Добавь свои команды сюда
+        // ==========================================
+        const shortcuts = [
+            {
+                title: "Скачать видео",
+                description: "Скачивает видео из Instagram, TikTok и YouTube в фотопоток.",
+                icon: "📥",
+                link: "https://www.icloud.com/shortcuts/EXAMPLE_ID_1" // Замени на свою ссылку
+            },
+            {
+                title: "Конвертер PDF",
+                description: "Мгновенно превращает фото в один PDF документ.",
+                icon: "📄",
+                link: "https://www.icloud.com/shortcuts/EXAMPLE_ID_2" // Замени на свою ссылку
+            },
+            {
+                title: "Удалить дубликаты",
+                description: "Чистит галерею от одинаковых фото и скриншотов.",
+                icon: "🗑️",
+                link: "https://www.icloud.com/shortcuts/EXAMPLE_ID_3" // Замени на свою ссылку
+            },
+            {
+                title: "Водный баланс",
+                description: "Напоминает пить воду и считает стаканы за день.",
+                icon: "💧",
+                link: "https://www.icloud.com/shortcuts/EXAMPLE_ID_4" // Замени на свою ссылку
+            }
+        ];
+
+        // ==========================================
+        // ЛОГИКА: Не меняй код ниже, если не знаешь JS
+        // ==========================================
+        
+        const grid = document.getElementById('shortcuts-grid');
+
+        shortcuts.forEach(shortcut => {
+            // Создаем карточку
+            const card = document.createElement('div');
+            card.className = 'card';
+
+            // HTML структура карточки
+            card.innerHTML = `
+                <div class="icon">${shortcut.icon}</div>
+                <h3>${shortcut.title}</h3>
+                <p>${shortcut.description}</p>
+                <div class="qr-container" id="qr-${shortcut.title.replace(/\s/g, '')}"></div>
+                <a href="${shortcut.link}" class="btn" target="_blank">Установить команду</a>
+            `;
+
+            grid.appendChild(card);
+
+            // Генерируем QR код
+            new QRCode(document.getElementById(`qr-${shortcut.title.replace(/\s/g, '')}`), {
+                text: shortcut.link,
+                width: 100,
+                height: 100,
+                colorDark : "#000000",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.H
+            });
+        });
+    </script>
+</body>
+</html>
